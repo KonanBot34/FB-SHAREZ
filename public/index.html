@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Facebook Share</title>
+
+  <style>
+    body {
+      display: flex;
+      font-family: Arial, sans-serif;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #cce7ff, #eaf4ff);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2196f3;
+    }
+
+    .container {
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      background: #fff;
+      box-shadow: 0 0 20px rgba(33, 150, 243, 0.4);
+    }
+
+    input {
+      width: 100%;
+      max-width: 400px;
+      padding: 12px;
+      border: 2px solid #ccc;
+      margin-bottom: 15px;
+      outline: none;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+
+    input:focus {
+      border-color: #2196f3;
+    }
+
+    button {
+      color: white;
+      background: #2196f3;
+      font-weight: bold;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(33, 150, 243, 0.4);
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: #1976d2;
+    }
+
+    .link {
+      margin-top: 10px;
+      color: #2196f3;
+      cursor: pointer;
+    }
+
+    #output {
+      margin-top: 20px;
+      background: rgba(240, 248, 255, 0.9);
+      padding: 15px;
+      border-radius: 8px;
+      color: black;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      min-height: 60px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+  <h1>Login</h1>
+  <input type="text" placeholder="Username">
+  <input type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <div class="link" onclick="showSignup()">Sign up</div>
+</div>
+
+<!-- SIGN UP -->
+<div class="container hidden" id="signupBox">
+  <h1>Sign Up</h1>
+  <input type="text" placeholder="Username">
+  <input type="text" placeholder="Display Name">
+  <input type="number" placeholder="Age">
+  <input type="password" placeholder="Password">
+  <button onclick="showLogin()">Create Account</button>
+</div>
+
+<!-- SHARE PANEL -->
+<div class="container hidden" id="shareBox">
+  <h1>Facebook Share</h1>
+
+  <input id="cookieInput" type="text" placeholder="Enter your cookie" />
+  <input id="linkInput" type="text" placeholder="Enter post link" />
+  <input id="limitInput" type="number" placeholder="Enter limit" />
+
+  <button onclick="fetchShare()">Share</button>
+
+  <pre id="output">saging saging</pre>
+</div>
+
+<script>
+function showSignup() {
+  loginBox.classList.add("hidden");
+  signupBox.classList.remove("hidden");
+}
+
+function showLogin() {
+  signupBox.classList.add("hidden");
+  loginBox.classList.remove("hidden");
+}
+
+function login() {
+  loginBox.classList.add("hidden");
+  shareBox.classList.remove("hidden");
+}
+
+async function fetchShare() {
+  const output = document.getElementById("output");
+
+  const cookie = document.getElementById("cookieInput").value.trim();
+  const link = document.getElementById("linkInput").value.trim();
+  const limit = Number(document.getElementById("limitInput").value);
+
+  if (!cookie || !link || !limit) {
+    output.textContent = "❌ Error: Please fill in all fields.";
+    return;
+  }
+
+  if (limit <= 0) {
+    output.textContent = "❌ Error: Limit must be greater than 0.";
+    return;
+  }
+
+  output.textContent = "⏳ Sharing... Please wait.";
+
+  const apiUrl =
+    `https://vern-rest-api.vercel.app/api/share` +
+    `?cookie=${encodeURIComponent(cookie)}` +
+    `&link=${encodeURIComponent(link)}` +
+    `&limit=${encodeURIComponent(limit)}`;
+
+  try {
+    const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error("API Error");
+
+    const data = await response.json();
+    output.textContent = JSON.stringify(data, null, 2);
+
+  } catch (err) {
+    output.textContent = `❌ Error: ${err.message}`;
+  }
+}
+</script>
+
+</body>
+</html>
